@@ -43,5 +43,7 @@ those changes would be overwritten. Edit the files in `wiki/` in your pull reque
      trusted publishing: no token needed; the release tag must match the package version);
    * archives it on Zenodo with a new DOI (this can take a while when Zenodo is busy). Add the version DOI to the
      `identifiers` in `CITATION.cff`; the concept DOI in the README never changes.
-5. Bioconda: update `recipe/meta.yaml` (version and sha256 of the new GitHub tarball). Bioconda's bot usually opens
-   the pull request to `bioconda-recipes` on its own for new releases; otherwise copy the recipe and open it by hand.
+5. Bioconda: update `recipe/meta.yaml` (version, sha256 of the new GitHub tarball from
+   `curl -sL <url> | sha256sum`, and build `number` reset to 0). Bioconda's bot usually opens the pull request to
+   `bioconda-recipes` on its own for new releases; otherwise copy the recipe to
+   `bioconda-recipes/recipes/genome-comparator` and open it by hand.
