@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-07)
 * Changed: the Illumina sample number and lane are removed from the sample names of fastq files
   (`Iso1_S12_L001_R1_001.fastq.gz` → `Iso1` instead of `Iso1_S12_L001`), and the lanes of a sample are combined.
   Update the sample names in your metadata files if needed.
