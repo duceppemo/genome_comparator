@@ -10,8 +10,12 @@ genome-comparator -i /input/folder/ -o /output/folder/ -t 48 --nj --pcoa
   optionally gzipped (`.gz`). Other files are ignored.
 * The sample name is the file name without its extension. Dots elsewhere in the name are kept
   (`E.coli_K12.v2.fasta.gz` → `E.coli_K12.v2`).
-* For fastq files, read suffixes are also removed: `_R1`, `_R2`, `_1`, `_2`, `_R1_001`, `_R2_001`. All the fastq files
-  of a sample (e.g. paired-end reads) are combined in a single sketch. Fasta names are never trimmed.
+* For fastq files, read suffixes are also removed (`_R1`, `_R2`, `_1`, `_2`, `_R1_001`, `_R2_001`), then the Illumina
+  sample number and lane (`Iso1_S12_L001_R1_001.fastq.gz` → `Iso1`). All the fastq files of a sample (e.g. paired-end
+  reads, lanes) are combined in a single sketch.
+* For fasta files, the `.contigs` added by MEGAHIT is also removed (`Iso1.contigs.fa` → `Iso1`).
+* Samples that would have the same name without their sample number or `.contigs` keep it, with a warning:
+  `Farm_S1_R1.fastq.gz` and `Farm_S2_R1.fastq.gz` are two samples, `Farm_S1` and `Farm_S2`.
 * Ambiguous sample names stop the run with an error instead of being silently merged:
   * two fasta files with the same sample name (e.g. `S1.fasta` and `S1.fna`),
   * a sample with both fasta and fastq files,

@@ -13,14 +13,23 @@ from genome_comparator.tree_tools import collapse, rename_tips
 
 
 @pytest.mark.parametrize('filename, expected', [
-    ('S1.fasta', ('S1', 'fasta')),
-    ('E.coli_K12.v2.fna.gz', ('E.coli_K12.v2', 'fasta')),
-    ('Strain_R1_final.fasta', ('Strain_R1_final', 'fasta')),  # Fasta names are never trimmed
-    ('Iso_R10.fasta', ('Iso_R10', 'fasta')),
-    ('S1_R1.fastq.gz', ('S1', 'fastq')),
-    ('S1_S12_L001_R2_001.fastq.gz', ('S1_S12_L001', 'fastq')),
-    ('SRR123_1.fq', ('SRR123', 'fastq')),
-    ('Iso_R10.fastq', ('Iso_R10', 'fastq')),  # "_R10" is not a read suffix
+    ('S1.fasta', ('S1', 'S1', 'fasta')),
+    ('E.coli_K12.v2.fna.gz', ('E.coli_K12.v2', 'E.coli_K12.v2', 'fasta')),
+    ('Strain_R1.fasta', ('Strain_R1', 'Strain_R1', 'fasta')),  # Read suffixes are kept in fasta names
+    ('Strain_S1.fasta', ('Strain_S1', 'Strain_S1', 'fasta')),
+    ('Iso_R10.fasta', ('Iso_R10', 'Iso_R10', 'fasta')),
+    ('Iso1.contigs.fa', ('Iso1', 'Iso1.contigs', 'fasta')),  # MEGAHIT
+    ('Iso1.contigs.fasta.gz', ('Iso1', 'Iso1.contigs', 'fasta')),
+    ('Iso1_contigs.fa', ('Iso1_contigs', 'Iso1_contigs', 'fasta')),
+    ('contigs.fa', ('contigs', 'contigs', 'fasta')),
+    ('S1_R1.fastq.gz', ('S1', 'S1', 'fastq')),
+    ('S1_S12_L001_R2_001.fastq.gz', ('S1', 'S1_S12', 'fastq')),
+    ('Iso1_S12_R2_001.fastq.gz', ('Iso1', 'Iso1_S12', 'fastq')),
+    ('Iso1_s1_R1.fastq.gz', ('Iso1', 'Iso1_s1', 'fastq')),
+    ('Iso1_S1.fastq.gz', ('Iso1', 'Iso1_S1', 'fastq')),
+    ('Iso1_ST5_R1.fastq.gz', ('Iso1_ST5', 'Iso1_ST5', 'fastq')),
+    ('SRR123_1.fq', ('SRR123', 'SRR123', 'fastq')),
+    ('Iso_R10.fastq', ('Iso_R10', 'Iso_R10', 'fastq')),  # "_R10" is not a read suffix
     ('notes.txt', None),
     ('.fasta', None),
 ])
@@ -41,6 +50,32 @@ def test_find_samples_groups_reads(tmp_path):
     assert samples['A'].is_fastq and len(samples['A'].files) == 2
 
 
+def test_find_samples_combines_lanes(tmp_path):
+    for lane in (1, 2):
+        for read in (1, 2):
+            touch(tmp_path / 'A_S3_L00{}_R{}_001.fastq.gz'.format(lane, read))
+    samples = find_samples(tmp_path)
+    assert list(samples) == ['A']
+    assert len(samples['A'].files) == 4
+
+
+@pytest.mark.parametrize('files, expected', [
+    # Different samples are never merged
+    (('Farm_S1_R1.fastq', 'Farm_S1_R2.fastq', 'Farm_S2_R1.fastq', 'B_S3_R1.fastq'),
+     {'Farm_S1': 2, 'Farm_S2': 1, 'B': 1}),
+    (('A_R1.fastq', 'A_S1_R1.fastq'), {'A': 1, 'A_S1': 1}),
+    (('A.contigs.fa', 'A.fasta'), {'A.contigs': 1, 'A': 1}),
+    (('A.contigs.fa', 'A_S1_L001_R1_001.fastq'), {'A.contigs': 1, 'A_S1': 1}),
+    # "A_S1" is the long name of a sample and the short name of another one
+    (('A_S1_R1.fastq', 'A_S2_R1.fastq', 'A_S1_S7_R1.fastq'), {'A_S1': 1, 'A_S2': 1, 'A_S1_S7': 1}),
+])
+def test_find_samples_keeps_suffix_of_clashing_names(tmp_path, caplog, files, expected):
+    for f in files:
+        touch(tmp_path / f)
+    assert {name: len(s.files) for name, s in find_samples(tmp_path).items()} == expected
+    assert 'because other samples have the same name without it' in caplog.text
+
+
 def test_find_samples_excludes_output(tmp_path):
     touch(tmp_path / 'A.fasta')
     touch(tmp_path / 'out' / 'B.fasta')
@@ -49,6 +84,7 @@ def test_find_samples_excludes_output(tmp_path):
 
 @pytest.mark.parametrize('files', [
     ('A.fasta', 'A.fna'),  # Two assemblies with the same name
+    ('x/A.contigs.fa', 'y/A.contigs.fa'),
     ('A.fasta', 'A_R1.fastq'),  # Mixed types
     ('x/A_R1.fastq', 'y/A_R1.fastq'),  # Same file in two folders
 ])

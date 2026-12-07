@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+* Changed: the Illumina sample number and lane are removed from the sample names of fastq files
+  (`Iso1_S12_L001_R1_001.fastq.gz` → `Iso1` instead of `Iso1_S12_L001`), and the lanes of a sample are combined.
+  Update the sample names in your metadata files if needed.
+* Changed: the `.contigs` that MEGAHIT adds to its file names is removed from the sample names (`Iso1.contigs.fa` →
+  `Iso1`).
+* Samples that would have the same name without their sample number or `.contigs` keep it, with a warning. See
+  [Input files](Usage#input-files).
+
 ## 0.5.0 (2026-09-28)
 * New: `--clusters DISTANCE [DISTANCE ...]` groups the samples into single linkage clusters at one or more distance
   thresholds and saves them in `all_dist_clusters.tsv`, one column per threshold. Also available in

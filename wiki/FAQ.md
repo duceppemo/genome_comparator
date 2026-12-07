@@ -12,7 +12,8 @@ Yes, as long as each sample is either assemblies or reads. Read sketches can inc
 slightly larger.
 
 ### How are sample names chosen?
-From the file names, without the extension; read suffixes such as `_R1`/`_R2` are also removed from fastq files.
+From the file names, without the extension. Read suffixes (`_R1`/`_R2`) and the Illumina sample number and lane
+(`_S12_L001`) are also removed from fastq files, and `.contigs` (MEGAHIT) from fasta files.
 See [Usage](Usage#input-files).
 
 ### Why is a sample missing from the results?
